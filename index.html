@@ -5,7 +5,28 @@
 .guard-hint{font-size:12px;color:#86501d;background:#fff8f2;border:1px solid #f1d5c2;padding:10px 12px;border-radius:7px}#form [aria-invalid="true"]{border:1px solid #c44343!important;outline:2px solid #f8d8d8!important}#err:not(:empty){padding:8px 0;font-weight:650}.related-search{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:10px 18px 12px;background:#fbfbfc;border-bottom:1px solid var(--line)}.related-label{font-weight:700;font-size:12px;color:#655347;margin-right:5px}.related-chip{border-radius:18px!important;color:#5d626b;font-size:12px!important;background:#fff!important}.related-chip.chosen{background:#fff1e6!important;border-color:#ed681b!important;color:#a8450d!important}.related-note{width:100%;font-size:11px;color:var(--muted);padding-top:2px}
 [hidden]{display:none!important}.netstate{font-size:11px;border-radius:5px;background:#eef0f2;color:#596273;padding:5px 8px;white-space:nowrap;font-weight:750}.netstate[data-state=live]{background:#e5f4eb;color:#20784f}.netstate[data-state=offline]{background:#fbeaea;color:#b53636}.netstate[data-state=pending]{background:#fff0e5;color:#b75314}.sync-time{font-size:11px;color:var(--muted);white-space:nowrap}.login-screen{min-height:100vh;display:grid;place-items:center;padding:22px;background:linear-gradient(120deg,#252c35 0 36%,#f4f5f7 36% 100%)}.login-card{background:white;border:1px solid var(--line);border-radius:15px;box-shadow:0 20px 70px #121b2920;padding:36px;width:min(440px,100%)}.login-brand{display:flex;align-items:center;gap:12px;font-weight:800;font-size:20px;margin-bottom:28px}.login-brand small{display:block;font-size:10px;letter-spacing:1.2px;color:var(--muted)}.login-card h1{margin-top:8px}.login-card form{display:grid;gap:10px;margin-top:24px}.login-card label{font-weight:700;font-size:12px}.login-card form .btn{margin-top:6px;padding:12px}.login-note{margin-top:20px;padding-top:15px;border-top:1px solid var(--line);color:var(--muted);font-size:12px}#loginError{color:var(--red);font-size:12px;min-height:16px}.user{flex-wrap:wrap;justify-content:flex-end}.topbar{min-height:66px;height:auto;padding-top:9px;padding-bottom:9px}@media(max-width:700px){.topbar .avatar,.sync-time,.topbar .pill{display:none}.topbar{padding:8px 12px}.login-screen{background:#f4f5f7}.login-card{padding:25px}.netstate{font-size:10px}}
 .login-card input[type=email]{width:100%;margin-bottom:12px;}
-</style><meta name="robots" content="noindex,nofollow"></head><body><section id="loginScreen" class="login-screen" hidden><div class="login-card"><div class="login-brand"><div class="mark">H</div><span>한화시스템 <small>MINI ERP / ONLINE DEMO</small></span></div><div class="eyebrow">ACADEMY WORKSPACE</div><h1>온라인 ERP 로그인</h1><p>공용 업무 공간에 연결합니다.</p><form id="loginForm"><label for="loginEmail">이메일</label><input id="loginEmail" type="email" autocomplete="username" maxlength="254" required placeholder="Supabase에 등록한 이메일"><label for="loginPassword">접속 비밀번호</label><input id="loginPassword" type="password" autocomplete="current-password" maxlength="512" required placeholder="등록한 로그인 비밀번호"><div id="loginError" role="alert"></div><button class="btn primary" id="loginSubmit" type="submit">로그인</button></form><div class="login-note">교육용 비공식 프로토타입입니다. 실제 한화시스템 계정이나 사내 데이터는 입력하지 마세요.</div></div></section><div class="layout" hidden><aside id="sidebar"><div class="brand"><div class="mark">H</div><div><b>한화시스템</b><small>MINI ERP · ONLINE</small></div></div><div id="nav"></div><div class="sidefoot"><strong>아카데미 교육용 환경</strong>비공식 프로토타입 · 가상 데이터<br>공용 서버 · 실시간 동기화<br>실제 사내 시스템 연결 없음</div></aside><main class="main"><header class="topbar"><div class="actions"><button class="btn sm mobilemenu" data-action="menu">☰</button><div class="crumb">기업 운영관리 / <b id="crumb">통합 대시보드</b></div></div><div class="user"><span class="pill">교육용</span><span id="onlineStatus" class="netstate" role="status">연결 중</span><span id="syncTime" class="sync-time"></span><button class="btn sm" id="refreshOnline" type="button">새로고침</button><div class="avatar">A</div><span class="username">교육용 관리자</span><button class="btn sm" id="logout" type="button">로그아웃</button></div></header><section class="content" id="content"></section></main></div><dialog id="modal"><form id="form"><div class="modalhead"><h2 id="modalTitle"></h2><button type="button" data-action="close" aria-label="닫기">×</button></div><div class="fields" id="fields"></div><div class="modalfoot"><button type="button" class="btn" data-action="close">취소</button><button class="btn primary" type="submit">저장 및 처리</button></div></form></dialog><input type="file" id="restore" accept=".json,application/json" hidden><div id="toast" role="status"></div><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
+
+/* Public procurement: separate read-only dialog, independent of ERP re-rendering. */
+#g2bDialog{width:min(1200px,95vw);max-height:85vh;overflow:auto;padding:0}
+#g2bDialog .modalhead{position:sticky;top:0;background:#fff;z-index:2}
+#g2bDialog .g2b-source{font-size:12px;margin-top:5px}
+.g2b-tools{display:flex;align-items:center;flex-wrap:wrap;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line)}
+#g2bStatus{font-size:12px;flex:1;min-width:180px;overflow-wrap:anywhere}
+#g2bStatus[data-error="true"]{color:var(--red)}
+#g2bResults{max-height:55vh;overflow:auto;min-height:100px}
+#g2bResults th{position:sticky;top:0;z-index:1}
+#g2bResults td:nth-child(2){white-space:normal;min-width:220px;max-width:420px;overflow-wrap:anywhere}
+#g2bResults td:nth-child(4){text-align:right;font-variant-numeric:tabular-nums}
+.g2b-footer{display:flex;align-items:center;flex-wrap:wrap;gap:12px;padding:13px 20px;border-top:1px solid var(--line);font-size:11px;color:var(--muted)}
+.g2b-footer span{flex:1;min-width:180px}
+@media(max-width:700px){.g2b-tools,.g2b-footer{padding:12px}#g2bResults td:nth-child(2){min-width:180px}}
+</style><meta name="robots" content="noindex,nofollow"></head><body><section id="loginScreen" class="login-screen" hidden><div class="login-card"><div class="login-brand"><div class="mark">H</div><span>한화시스템 <small>MINI ERP / ONLINE DEMO</small></span></div><div class="eyebrow">ACADEMY WORKSPACE</div><h1>온라인 ERP 로그인</h1><p>공용 업무 공간에 연결합니다.</p><form id="loginForm"><label for="loginEmail">이메일</label><input id="loginEmail" type="email" autocomplete="username" maxlength="254" required placeholder="Supabase에 등록한 이메일"><label for="loginPassword">접속 비밀번호</label><input id="loginPassword" type="password" autocomplete="current-password" maxlength="512" required placeholder="등록한 로그인 비밀번호"><div id="loginError" role="alert"></div><button class="btn primary" id="loginSubmit" type="submit">로그인</button></form><div class="login-note">교육용 비공식 프로토타입입니다. 실제 한화시스템 계정이나 사내 데이터는 입력하지 마세요.</div></div></section><div class="layout" hidden><aside id="sidebar"><div class="brand"><div class="mark">H</div><div><b>한화시스템</b><small>MINI ERP · ONLINE</small></div></div><div id="nav"></div><div class="sidefoot"><strong>아카데미 교육용 환경</strong>비공식 프로토타입 · 가상 데이터<br>공용 서버 · 실시간 동기화<br>실제 사내 시스템 연결 없음</div></aside><main class="main"><header class="topbar"><div class="actions"><button class="btn sm mobilemenu" data-action="menu">☰</button><div class="crumb">기업 운영관리 / <b id="crumb">통합 대시보드</b></div></div><div class="user"><span class="pill">교육용</span><span id="onlineStatus" class="netstate" role="status">연결 중</span><span id="syncTime" class="sync-time"></span><button class="btn sm" id="g2bOpen" type="button" disabled aria-haspopup="dialog">나라장터 공공조달</button><button class="btn sm" id="refreshOnline" type="button">새로고침</button><div class="avatar">A</div><span class="username">교육용 관리자</span><button class="btn sm" id="logout" type="button">로그아웃</button></div></header><section class="content" id="content"></section></main></div><dialog id="modal"><form id="form"><div class="modalhead"><h2 id="modalTitle"></h2><button type="button" data-action="close" aria-label="닫기">×</button></div><div class="fields" id="fields"></div><div class="modalfoot"><button type="button" class="btn" data-action="close">취소</button><button class="btn primary" type="submit">저장 및 처리</button></div></form></dialog><dialog id="g2bDialog" aria-labelledby="g2bTitle">
+  <div class="modalhead"><div><h2 id="g2bTitle">나라장터 공공조달 관리</h2><p class="g2b-source">조달청 공개 입찰공고 · 한국 시간 기준 · 조회 전용</p></div><button id="g2bClose" type="button" aria-label="닫기">×</button></div>
+  <div class="g2b-tools"><button class="btn primary" id="g2bLoad" type="button">공공데이터 불러오기</button><p id="g2bStatus" role="status" aria-live="polite"></p></div>
+  <div id="g2bResults" class="tablewrap"><div class="empty">공고를 조회하면 여기에 표시됩니다.</div></div>
+  <div class="g2b-footer"><span>나라장터 공개 자료이며, 교육용 ERP의 가상 계약·구매 데이터와 별도입니다.</span><a href="https://www.g2b.go.kr/" target="_blank" rel="noopener noreferrer">나라장터 원문 사이트</a><button class="btn sm" id="g2bCloseBottom" type="button">닫기</button></div>
+</dialog>
+<input type="file" id="restore" accept=".json,application/json" hidden><div id="toast" role="status"></div><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
 
 'use strict';
 const LEGACY_KEY='hanwha_erp_edu_v1',PREVIOUS_KEY='hanwha_erp_edu_v23',OLDER_KEY='hanwha_erp_edu_v22',KEY='hanwha_erp_edu_v24', $=s=>document.querySelector(s),fmt=n=>Number(n||0).toLocaleString('ko-KR'),won=n=>fmt(n)+'원',mil=n=>fmt(Math.round(n/10000))+'만원',sum=(a,f)=>a.reduce((s,x)=>s+f(x),0),uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7),today=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Seoul'}),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -151,9 +172,9 @@ async function api(path,options={}){
   }
   throw Error('지원하지 않는 요청입니다.');
 }
-function showLogin(message=''){generation++;stream?.close();stream=null;signedIn=false;role='';csrf='';connected=false;busy=false;dirty=false;queuedToast='';pendingRefresh=false;refreshing=false;revision=0;confirmed=null;data=seed();if($('#modal').open)$('#modal').close();$('.layout').hidden=true;$('#nav').innerHTML='';$('#content').innerHTML='';$('#loginScreen').hidden=false;$('#loginError').textContent=message;$('#loginPassword').value='';$('#loginPassword').focus()}
+function showLogin(message=''){generation++;g2bReset();stream?.close();stream=null;signedIn=false;role='';csrf='';connected=false;busy=false;dirty=false;queuedToast='';pendingRefresh=false;refreshing=false;revision=0;confirmed=null;data=seed();if($('#modal').open)$('#modal').close();$('.layout').hidden=true;$('#nav').innerHTML='';$('#content').innerHTML='';$('#loginScreen').hidden=false;$('#loginError').textContent=message;$('#loginPassword').value='';$('#loginPassword').focus()}
 function useState(p){if(p.role)role=p.role;$('.username').textContent=role==='admin'?'교육용 관리자':role==='editor'?'교육용 팀원':'교육용 조회자';revision=p.revision;data=p.data;confirmed=structuredClone(p.data);connected=true;status('서버 연결됨','live');if(!$('#modal').open)render();applyAccess()}
-function startSession(p){generation++;signedIn=true;role=p.role;csrf=p.csrf;$('#loginScreen').hidden=true;$('.layout').hidden=false;$('.username').textContent=role==='admin'?'교육용 관리자':role==='editor'?'교육용 팀원':'교육용 조회자';view='dash';q='';filter='all';useState(p);connectEvents()}
+function startSession(p){generation++;signedIn=true;role=p.role;csrf=p.csrf;$('#loginScreen').hidden=true;$('.layout').hidden=false;$('.username').textContent=role==='admin'?'교육용 관리자':role==='editor'?'교육용 팀원':'교육용 조회자';view='dash';q='';filter='all';useState(p);connectEvents();void g2bStart()}
 async function refreshOnline(manual=false){if(!signedIn)return;if(busy||$('#modal').open||refreshing){pendingRefresh=true;return}refreshing=true;pendingRefresh=false;let g=generation;try{let p=await api('/api/state');if(g!==generation)return;if(busy||$('#modal').open){pendingRefresh=true;return}if(p.revision<revision)return;if(p.revision!==revision||p.role!==role||!connected||manual)useState(p);else{connected=true;status('서버 연결됨','live');applyAccess()}if(manual)toast('최신 서버 데이터입니다.')}catch(e){if(g!==generation)return;if([401,403].includes(e.status))showLogin(e.message);else{connected=false;status('연결 끊김 · 재연결 중','offline');applyAccess();if(manual)toast(e.message)}}finally{if(g===generation)refreshing=false}}
 function connectEvents(){stream?.close();try{let c=client();const channel=c.channel('erp-shared-changes').on('postgres_changes',{event:'UPDATE',schema:'public',table:'erp_shared_state'},()=>refreshOnline()).subscribe(()=>{if(signedIn)refreshOnline()});stream={close:()=>{c.removeChannel(channel)}}}catch(e){/* periodic refresh remains active */}}
 async function commit(){if(!dirty)return;dirty=false;busy=true;status('서버 저장 중…','pending');applyAccess();let message=queuedToast||'서버에 저장했습니다.';queuedToast='';let g=generation;try{const p=await api('/api/state',{method:'PUT',body:JSON.stringify({revision,data})});if(g!==generation)return;useState(p);toast(message+' · 서버 반영 완료')}catch(e){if(g!==generation)return;if(e.status===401){showLogin('로그인 시간이 만료되어 저장하지 못했습니다.');return}data=structuredClone(confirmed);if(e.status===409&&e.payload?.data){useState(e.payload);toast('다른 사용자가 먼저 저장했습니다. 최신 데이터에서 다시 처리하세요.')}else{connected=false;status('저장 확인 필요','offline');render();toast(e.status?'저장 거절: '+e.message:'저장 결과를 확인하지 못했습니다. 최신 데이터에서 반영 여부를 확인하세요.');pendingRefresh=true}}finally{if(g===generation){busy=false;applyAccess();if(pendingRefresh)refreshOnline()}}}
@@ -163,98 +184,207 @@ $('#refreshOnline').addEventListener('click',()=>refreshOnline(true));
 $('#modal').addEventListener('close',()=>{if(pendingRefresh&&!busy&&!dirty)refreshOnline()});
 setInterval(()=>{if(signedIn)refreshOnline()},5000);
 window.addEventListener('online',()=>refreshOnline());window.addEventListener('offline',()=>{if(signedIn){connected=false;status('인터넷 연결 끊김','offline');applyAccess()}});
-(async()=>{try{startSession(await api('/api/session'))}catch(e){showLogin(e.status===401?'':e.message)}})();
 
-</script></body></html>const g2bButton = document.createElement('button');
-g2bButton.className = 'btn sm';
-g2bButton.type = 'button';
-g2bButton.textContent = '나라장터 공공조달';
+// ===== 나라장터 공개 입찰공고: API 조회 + 같은 탭에서 새로고침 복원 =====
+// The public-data API key stays in Supabase Edge Function Secrets.
+// Only public display fields and dialog state are cached; no ERP data or JWT here.
+const G2B_STORAGE = 'hanwha_mini_erp_g2b_v1';
+const g2bDialog = $('#g2bDialog');
+const g2bButton = $('#g2bOpen');
+const g2bLoad = $('#g2bLoad');
+const g2bStatus = $('#g2bStatus');
+const g2bResults = $('#g2bResults');
+let g2bState = null;
+let g2bRequest = 0;
+const g2bFields = ['bidNtceNo','bidNtceNm','ntceInsttNm','asignBdgtAmt','bidClseDate','bidNtceSttusNm'];
 
-document.getElementById('refreshOnline')
-  .before(g2bButton);
-
-const g2bDialog = document.createElement('dialog');
-g2bDialog.style.cssText =
-  'width:95%;max-width:1200px;max-height:85vh;padding:24px;overflow:auto';
-
-g2bDialog.innerHTML = `
-  <h2>나라장터 공공조달 관리</h2>
-  <p>조달청 실제 입찰공고 · 오늘 기준</p>
-  <div style="margin:15px 0;display:flex;gap:10px">
-    <button class="btn primary" id="g2bLoad">
-      공공데이터 불러오기
-    </button>
-    <button class="btn" id="g2bClose">닫기</button>
-  </div>
-  <p id="g2bStatus"></p>
-  <div id="g2bResults"></div>
-`;
-
-document.body.appendChild(g2bDialog);
-
-g2bButton.onclick = () => {
-  if (signedIn) g2bDialog.showModal();
-};
-
-document.getElementById('g2bClose').onclick =
-  () => g2bDialog.close();
-
-document.getElementById('logout').addEventListener(
-  'click', () => {
-    g2bDialog.close();
-    document.getElementById('g2bResults').replaceChildren();
-    document.getElementById('g2bStatus').textContent = '';
+function g2bRead() {
+  try { return JSON.parse(sessionStorage.getItem(G2B_STORAGE) || 'null'); }
+  catch { return null; }
+}
+function g2bSave() {
+  if (!g2bState) return;
+  try { sessionStorage.setItem(G2B_STORAGE, JSON.stringify(g2bState)); }
+  catch { /* Storage may be disabled. Online lookup still works. */ }
+}
+function g2bRemove() {
+  try { sessionStorage.removeItem(G2B_STORAGE); } catch {}
+}
+function g2bNotice(text, error=false) {
+  g2bStatus.textContent = text;
+  g2bStatus.dataset.error = String(error);
+}
+function g2bEmpty(text='공고를 조회하면 여기에 표시됩니다.') {
+  const el = document.createElement('div');
+  el.className = 'empty';
+  el.textContent = text;
+  g2bResults.replaceChildren(el);
+}
+function g2bProject(row) {
+  return Object.fromEntries(g2bFields.map(key => {
+    const value = row?.[key];
+    return [key, typeof value === 'string' || typeof value === 'number'
+      ? String(value).slice(0, 2000) : ''];
+  }));
+}
+function g2bValidCache(cache) {
+  return !!cache && cache.date === today() &&
+    Number.isFinite(cache.fetchedAt) && Array.isArray(cache.items) &&
+    cache.items.length <= 100 && Number.isSafeInteger(cache.total) && cache.total >= 0;
+}
+function g2bMoney(value) {
+  if (value === '' || value == null) return '미공개';
+  // Keep large integer amounts exact, and preserve actual zero values.
+  const raw = String(value).trim().replace(/,/g, '');
+  if (/^\d+$/.test(raw)) {
+    try { return BigInt(raw).toLocaleString('ko-KR') + '원'; } catch {}
   }
-);
-
-document.getElementById('g2bLoad').onclick = async () => {
-  const status = document.getElementById('g2bStatus');
-  const results = document.getElementById('g2bResults');
-  const button = document.getElementById('g2bLoad');
-  const sessionGeneration = generation;
-
-  button.disabled = true;
-  status.textContent = '나라장터 데이터 조회 중...';
-  results.replaceChildren();
-
+  return '미공개';
+}
+function g2bSummary(cache) {
+  return `${cache.date} · 전체 ${cache.total.toLocaleString('ko-KR')}건 중 ${cache.items.length.toLocaleString('ko-KR')}건 표시 · 조회 ${new Date(cache.fetchedAt).toLocaleTimeString('ko-KR',{timeZone:'Asia/Seoul'})}`;
+}
+function g2bRender(cache) {
+  if (!cache.items.length) {
+    g2bEmpty('조회된 입찰공고가 없습니다.');
+    return;
+  }
+  const tbl = document.createElement('table');
+  const header = tbl.createTHead().insertRow();
+  ['공고번호','사업명','발주기관','배정예산','입찰마감일','상태'].forEach(label => {
+    const th = document.createElement('th');
+    th.scope = 'col';
+    th.textContent = label;
+    header.appendChild(th);
+  });
+  const tbody = tbl.createTBody();
+  cache.items.forEach(row => {
+    const tr = tbody.insertRow();
+    [row.bidNtceNo,row.bidNtceNm,row.ntceInsttNm,g2bMoney(row.asignBdgtAmt),row.bidClseDate,row.bidNtceSttusNm].forEach(value => {
+      // API-supplied values are text, never HTML or editable ERP records.
+      tr.insertCell().textContent = value || '—';
+    });
+  });
+  g2bResults.replaceChildren(tbl);
+}
+function g2bReset() {
+  ++g2bRequest;
+  g2bState = null;
+  g2bRemove();
+  if (g2bDialog.open) g2bDialog.close();
+  g2bButton.disabled = true;
+  g2bLoad.disabled = false;
+  g2bNotice('');
+  g2bEmpty();
+}
+async function g2bStart() {
+  const currentGeneration = generation;
+  g2bButton.disabled = true;
   try {
-    await getRole();
-
-    const { data: result, error } =
-      await client().functions.invoke('g2b-api', {
-        body: {}
-      });
-
-    if (!signedIn || generation !== sessionGeneration) return;
-    if (error) throw error;
-
-    const body = result.response.body;
-    const raw = body.items;
-    const items = Array.isArray(raw) ? raw :
-      raw?.item ? [].concat(raw.item) : [];
-
-    status.textContent =
-      '연결 성공 · 전체 ' + body.totalCount +
-      '건 중 ' + items.length + '건 표시';
-
-    results.innerHTML = table(
-      ['공고번호', '사업명', '발주기관',
-       '배정예산', '입찰마감일', '상태'],
-      items.map(x => [
-        x.bidNtceNo,
-        x.bidNtceNm,
-        x.ntceInsttNm,
-        x.asignBdgtAmt
-          ? Number(x.asignBdgtAmt).toLocaleString('ko-KR') + '원'
-          : '미공개',
-        x.bidClseDate,
-        x.bidNtceSttusNm
-      ].map(esc))
-    );
-
-  } catch (error) {
-    status.textContent = '조회 실패: ' + error.message;
-  } finally {
-    button.disabled = false;
+    const {data: auth, error} = await client().auth.getSession();
+    if (!signedIn || generation !== currentGeneration) return;
+    const owner = auth?.session?.user?.id;
+    if (error || !owner) throw Error('로그인 정보를 확인하지 못했습니다.');
+    const saved = g2bRead();
+    g2bState = {owner, open:false, cache:null};
+    if (saved?.owner === owner) {
+      g2bState.open = saved.open === true;
+      if (g2bValidCache(saved.cache)) {
+        g2bState.cache = {...saved.cache, items:saved.cache.items.map(g2bProject)};
+      }
+    }
+    g2bSave();
+    g2bButton.disabled = false;
+    if (g2bState.open) g2bOpen();
+  } catch {
+    if (!signedIn || generation !== currentGeneration) return;
+    // Allow retry from the button without affecting the existing ERP login.
+    g2bButton.disabled = false;
+    g2bNotice('공공조달 로그인 확인 실패. 다시 열어 주세요.',true);
   }
-};
+}
+function g2bOpen() {
+  if (!signedIn) return;
+  if (!g2bState) { void g2bStart().then(() => { if (signedIn && g2bState && !g2bDialog.open) g2bOpen(); else if (signedIn && !g2bState) toast('공공조달 로그인 확인에 실패했습니다. 다시 시도하세요.'); }); return; }
+  if (!g2bDialog.open) g2bDialog.showModal();
+  g2bState.open = true;
+  if (g2bValidCache(g2bState.cache)) {
+    g2bRender(g2bState.cache);
+    g2bNotice('이전 조회 복원 · '+g2bSummary(g2bState.cache));
+  } else {
+    g2bState.cache = null;
+    g2bEmpty();
+    g2bNotice('');
+  }
+  g2bSave();
+  // Fetch once on open/reload; the existing 5-second ERP sync does not call this API.
+  void g2bFetch();
+}
+function g2bClose() {
+  if (g2bState) { g2bState.open = false; g2bSave(); }
+  if (g2bDialog.open) g2bDialog.close();
+}
+async function g2bFetch() {
+  if (!signedIn || !g2bState || g2bLoad.disabled) return;
+  const currentGeneration = generation;
+  const currentRequest = ++g2bRequest;
+  const owner = g2bState.owner;
+  const active = () => signedIn && generation === currentGeneration &&
+    g2bRequest === currentRequest && g2bState?.owner === owner;
+  const cached = g2bValidCache(g2bState.cache) ? g2bState.cache : null;
+  if (!cached) { g2bState.cache = null; g2bSave(); g2bEmpty(); }
+  g2bLoad.disabled = true;
+  g2bNotice(cached ? '이전 조회 표시 중 · 최신 공고 확인 중…' : '나라장터 데이터 조회 중…');
+  try {
+    await getRole(); // keep the existing ERP membership check
+    if (!active()) return;
+    const {data: auth, error: authError} = await client().auth.getSession();
+    if (!active()) return;
+    const session = auth?.session;
+    if (authError || !session?.access_token || session.user?.id !== owner) throw Error('로그인 시간이 만료되었습니다. 다시 로그인하세요.');
+    const requestDate = today();
+    const {data: result, error} = await client().functions.invoke('g2b-api', {
+      body: {}, headers: {Authorization:'Bearer '+session.access_token}
+    });
+    if (!active()) return;
+    if (error) {
+      const code = error.context?.status;
+      throw Error(code===401 ? '로그인 인증 실패. 다시 로그인하세요.' : code===403 ? '공공조달 접근 권한이 없습니다.' : code ? `서버 응답 오류 (${code})` : '서버 연결을 확인하세요.');
+    }
+    const response = result?.response;
+    if (String(response?.header?.resultCode) !== '00' || !response?.body) throw Error('조달청 응답 형식을 확인하세요.');
+    const body = response.body;
+    const raw = body.items;
+    const list = Array.isArray(raw) ? raw : raw?.item != null ? [].concat(raw.item) : raw==null || raw==='' || (typeof raw==='object' && Object.keys(raw).length===0) ? [] : null;
+    if (!list || !list.every(row => row && typeof row==='object' && !Array.isArray(row))) throw Error('입찰공고 목록 형식이 올바르지 않습니다.');
+    const items = list.slice(0,100).map(g2bProject);
+    const total = Number(body.totalCount);
+    const cache = {date:requestDate,fetchedAt:Date.now(),total:Number.isSafeInteger(total)&&total>=items.length?total:items.length,items};
+    g2bState.cache = cache;
+    g2bSave();
+    g2bRender(cache);
+    g2bNotice('연결 성공 · '+g2bSummary(cache));
+  } catch (error) {
+    if (!active()) return;
+    if (cached && g2bValidCache(cached)) {
+      g2bRender(cached);
+      g2bNotice('최신 조회 실패 · 이전 조회 유지 · '+g2bSummary(cached)+' · '+error.message,true);
+    } else {
+      g2bEmpty('데이터를 불러오지 못했습니다. 다시 조회해 주세요.');
+      g2bNotice('조회 실패: '+error.message,true);
+    }
+  } finally {
+    if (active()) g2bLoad.disabled = false;
+  }
+}
+g2bButton.addEventListener('click',g2bOpen);
+g2bLoad.addEventListener('click',()=>void g2bFetch());
+$('#g2bClose').addEventListener('click',g2bClose);
+$('#g2bCloseBottom').addEventListener('click',g2bClose);
+g2bDialog.addEventListener('cancel',event=>{event.preventDefault();g2bClose();});
+// ===== End of public procurement module =====
+
+(async()=>{try{startSession(await api('/api/session'))}catch(e){showLogin(e.status===401?'':e.message)}})();
+</script>
+</body>
+</html>

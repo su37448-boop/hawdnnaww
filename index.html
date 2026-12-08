@@ -165,4 +165,96 @@ setInterval(()=>{if(signedIn)refreshOnline()},5000);
 window.addEventListener('online',()=>refreshOnline());window.addEventListener('offline',()=>{if(signedIn){connected=false;status('인터넷 연결 끊김','offline');applyAccess()}});
 (async()=>{try{startSession(await api('/api/session'))}catch(e){showLogin(e.status===401?'':e.message)}})();
 
-</script></body></html>
+</script></body></html>const g2bButton = document.createElement('button');
+g2bButton.className = 'btn sm';
+g2bButton.type = 'button';
+g2bButton.textContent = '나라장터 공공조달';
+
+document.getElementById('refreshOnline')
+  .before(g2bButton);
+
+const g2bDialog = document.createElement('dialog');
+g2bDialog.style.cssText =
+  'width:95%;max-width:1200px;max-height:85vh;padding:24px;overflow:auto';
+
+g2bDialog.innerHTML = `
+  <h2>나라장터 공공조달 관리</h2>
+  <p>조달청 실제 입찰공고 · 오늘 기준</p>
+  <div style="margin:15px 0;display:flex;gap:10px">
+    <button class="btn primary" id="g2bLoad">
+      공공데이터 불러오기
+    </button>
+    <button class="btn" id="g2bClose">닫기</button>
+  </div>
+  <p id="g2bStatus"></p>
+  <div id="g2bResults"></div>
+`;
+
+document.body.appendChild(g2bDialog);
+
+g2bButton.onclick = () => {
+  if (signedIn) g2bDialog.showModal();
+};
+
+document.getElementById('g2bClose').onclick =
+  () => g2bDialog.close();
+
+document.getElementById('logout').addEventListener(
+  'click', () => {
+    g2bDialog.close();
+    document.getElementById('g2bResults').replaceChildren();
+    document.getElementById('g2bStatus').textContent = '';
+  }
+);
+
+document.getElementById('g2bLoad').onclick = async () => {
+  const status = document.getElementById('g2bStatus');
+  const results = document.getElementById('g2bResults');
+  const button = document.getElementById('g2bLoad');
+  const sessionGeneration = generation;
+
+  button.disabled = true;
+  status.textContent = '나라장터 데이터 조회 중...';
+  results.replaceChildren();
+
+  try {
+    await getRole();
+
+    const { data: result, error } =
+      await client().functions.invoke('g2b-api', {
+        body: {}
+      });
+
+    if (!signedIn || generation !== sessionGeneration) return;
+    if (error) throw error;
+
+    const body = result.response.body;
+    const raw = body.items;
+    const items = Array.isArray(raw) ? raw :
+      raw?.item ? [].concat(raw.item) : [];
+
+    status.textContent =
+      '연결 성공 · 전체 ' + body.totalCount +
+      '건 중 ' + items.length + '건 표시';
+
+    results.innerHTML = table(
+      ['공고번호', '사업명', '발주기관',
+       '배정예산', '입찰마감일', '상태'],
+      items.map(x => [
+        x.bidNtceNo,
+        x.bidNtceNm,
+        x.ntceInsttNm,
+        x.asignBdgtAmt
+          ? Number(x.asignBdgtAmt).toLocaleString('ko-KR') + '원'
+          : '미공개',
+        x.bidClseDate,
+        x.bidNtceSttusNm
+      ].map(esc))
+    );
+
+  } catch (error) {
+    status.textContent = '조회 실패: ' + error.message;
+  } finally {
+    button.disabled = false;
+  }
+};
